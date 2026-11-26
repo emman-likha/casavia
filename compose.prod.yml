@@ -1,0 +1,33 @@
+# Production overrides: docker compose -f compose.yml -f compose.prod.yml up -d
+services:
+  db:
+    ports: !reset []
+  backend:
+    image: ghcr.io/${GH_OWNER}/${GH_REPO}-backend:latest
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3
+    volumes: !override
+      - media:/app/media
+    ports: !reset []
+    restart: unless-stopped
+  worker:
+    image: ghcr.io/${GH_OWNER}/${GH_REPO}-backend:latest
+    volumes: !reset []
+    restart: unless-stopped
+  frontend:
+    image: ghcr.io/${GH_OWNER}/${GH_REPO}-frontend:latest
+    build: !reset null
+    volumes: !reset []
+    restart: unless-stopped
+  umami:
+    restart: unless-stopped
+  caddy:                        # reverse proxy with automatic HTTPS
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [frontend, backend, umami]
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

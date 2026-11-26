@@ -1,0 +1,15 @@
+django>=5.0,<6
+wagtail>=6.0,<8
+wagtail-seo
+django-ninja
+django-cors-headers
+psycopg[binary]
+pgvector
+celery[redis]
+gunicorn
+llama-index
+llama-index-vector-stores-postgres
+sentence-transformers
+pytest
+pytest-django
+ruff
