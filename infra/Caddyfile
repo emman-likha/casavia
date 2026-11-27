@@ -4,6 +4,3 @@ example.com {
 api.example.com {
     reverse_proxy backend:8000
 }
-analytics.example.com {
-    reverse_proxy umami:3000
-}
