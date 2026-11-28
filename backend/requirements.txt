@@ -12,4 +12,4 @@ llama-index-vector-stores-postgres
 sentence-transformers
 pytest
 pytest-django
-ruff
+ruff==0.17.6

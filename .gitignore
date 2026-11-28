@@ -62,4 +62,7 @@ desktop.ini
 
 # ─── Project-specific ────────────────────────────────────
 docs/setup
+docs/knowledge
 docs/GITHUB_ACTIONS_SETUP.md
+
+.claude/

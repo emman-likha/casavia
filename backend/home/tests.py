@@ -1,5 +1,4 @@
 from django.test import override_settings
-
 from wagtail.models import Page, Site
 from wagtail.test.utils import WagtailPageTestCase
 
