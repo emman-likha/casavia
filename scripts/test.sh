@@ -55,6 +55,13 @@ run_backend() {
     return 1
   fi
 
+  # Django reads these from the environment; outside Docker nobody loads .env for us.
+  if [ -z "${DJANGO_SECRET_KEY:-}" ] || [ -z "${DATABASE_URL:-}" ]; then
+    echo "The backend container is not running, and DJANGO_SECRET_KEY / DATABASE_URL are not set." >&2
+    echo "Start Docker first (docker compose up -d), or export both variables to test with your own database." >&2
+    return 1
+  fi
+
   "$python" -m pytest "${paths[@]}"
 }
 

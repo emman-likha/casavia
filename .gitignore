@@ -61,8 +61,5 @@ desktop.ini
 .claude/settings.local.json
 
 # ─── Project-specific ────────────────────────────────────
-docs/setup
-docs/knowledge
-docs/GITHUB_ACTIONS_SETUP.md
-
+docs/
 .claude/

@@ -14,6 +14,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+import dj_database_url
+
+from config.sentry import init_sentry
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 BASE_DIR = PROJECT_DIR.parent
 
@@ -86,16 +90,19 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Google Analytics 4 is disabled when no Measurement ID is configured.
 GA4_MEASUREMENT_ID = os.environ.get("GA4_MEASUREMENT_ID", "").strip()
 
+# Sentry error reporting (Django and Celery). Off when SENTRY_DSN is empty.
+init_sentry(
+    dsn=os.environ.get("SENTRY_DSN"),
+    environment=os.environ.get("SENTRY_ENVIRONMENT"),
+    release=os.environ.get("SENTRY_RELEASE"),
+)
+
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+# Read from DATABASE_URL, e.g. postgresql://app:<password>@db:5432/app (see .env.example).
+DATABASES = {"default": dj_database_url.config(conn_max_age=600)}
 
 
 # Password validation
@@ -187,3 +194,20 @@ WAGTAILDOCS_EXTENSIONS = ['csv', 'docx', 'key', 'odt', 'pdf', 'pptx', 'rtf', 'tx
 
 # Maximum upload size for documents in bytes.
 WAGTAILDOCS_MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10MB
+
+
+# Environment-specific settings. Values come from .env (see docs/setup/ENVIRONMENT_VARIABLES.md),
+# so the same code runs locally, in CI and in production.
+
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
+ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
+
+# Add "analytics" here once that app is created (Step 2 of the setup guide).
+INSTALLED_APPS += ["corsheaders", "cms", "chatbot"]
+MIDDLEWARE.insert(0, "corsheaders.middleware.CorsMiddleware")
+CORS_ALLOWED_ORIGINS = [os.environ.get("NEXT_PUBLIC_SITE_URL", "http://localhost:3000")]
+
+CELERY_BROKER_URL = os.environ.get("REDIS_URL")
+REVALIDATE_SECRET = os.environ.get("REVALIDATE_SECRET")
+FRONTEND_INTERNAL_URL = os.environ.get("FRONTEND_INTERNAL_URL", "http://frontend:3000")
