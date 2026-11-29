@@ -1,13 +1,19 @@
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
+from ninja import NinjaAPI
 from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
+from cms.api import router as cms_router
 from search import views as search_views
 
+api = NinjaAPI(title="Casavia API")
+api.add_router("/cms", cms_router)
+
 urlpatterns = [
+    path("api/", api.urls),
     path("django-admin/", admin.site.urls),
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
