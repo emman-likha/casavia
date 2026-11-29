@@ -183,8 +183,9 @@ WAGTAILSEARCH_BACKENDS = {
 }
 
 # Base URL to use when referring to full URLs within the Wagtail admin backend -
-# e.g. in notification emails. Don't include '/admin' or a trailing slash
-WAGTAILADMIN_BASE_URL = "http://example.com"
+# e.g. in notification emails. Don't include '/admin' or a trailing slash.
+# The CMS API also uses it to make image URLs absolute for the Next.js frontend.
+WAGTAILADMIN_BASE_URL = os.environ.get("NEXT_PUBLIC_API_URL", "http://localhost:8000").rstrip("/")
 
 # Allowed file extensions for documents in the document library.
 # This can be omitted to allow all files, but note that this may present a security risk
@@ -204,10 +205,19 @@ DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 
 # Add "analytics" here once that app is created (Step 2 of the setup guide).
-INSTALLED_APPS += ["corsheaders", "cms", "chatbot"]
+INSTALLED_APPS += ["corsheaders", "wagtail_headless_preview", "cms", "chatbot"]
 MIDDLEWARE.insert(0, "corsheaders.middleware.CorsMiddleware")
 CORS_ALLOWED_ORIGINS = [os.environ.get("NEXT_PUBLIC_SITE_URL", "http://localhost:3000")]
 
 CELERY_BROKER_URL = os.environ.get("REDIS_URL")
 REVALIDATE_SECRET = os.environ.get("REVALIDATE_SECRET")
 FRONTEND_INTERNAL_URL = os.environ.get("FRONTEND_INTERNAL_URL", "http://frontend:3000")
+
+# Wagtail's preview panel shows the Next.js page (frontend/app/cms-preview) instead of a
+# Django template. The URL is loaded by the editor's browser, so it is the public site URL.
+WAGTAIL_HEADLESS_PREVIEW = {
+    "CLIENT_URLS": {
+        "default": os.environ.get("NEXT_PUBLIC_SITE_URL", "http://localhost:3000").rstrip("/") + "/cms-preview",
+    },
+    "ENFORCE_TRAILING_SLASH": False,
+}

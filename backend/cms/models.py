@@ -1,7 +1,10 @@
 from django.db import models
 from wagtail.admin.panels import FieldPanel
-from wagtail.fields import RichTextField
+from wagtail.fields import StreamField
 from wagtail.models import Page
+from wagtail_headless_preview.models import HeadlessPreviewMixin
+
+from cms.blocks import PAGE_BLOCKS
 
 
 class SeoFields(models.Model):
@@ -13,9 +16,9 @@ class SeoFields(models.Model):
     class Meta:
         abstract = True
 
-class ArticlePage(SeoFields, Page):
+class ArticlePage(HeadlessPreviewMixin, SeoFields, Page):
     intro = models.CharField(max_length=300, blank=True)
-    body = RichTextField(blank=True)
+    body = StreamField(PAGE_BLOCKS, blank=True)
 
     content_panels = Page.content_panels + [FieldPanel("intro"), FieldPanel("body")]
     promote_panels = Page.promote_panels + [

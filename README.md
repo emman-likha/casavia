@@ -97,8 +97,21 @@ The backend has no separate env file: run it through Docker, which passes the ro
 | `make down` | Stop all services |
 | `make migrate` | Run Django migrations |
 | `make superuser` | Create a Wagtail admin user |
-| `make test` | Run backend tests in the Docker container |
+| `make test` | Run backend and frontend tests (`scripts/test.sh`) |
+| `make test-backend` | Run backend tests only |
+| `make test-frontend` | Run frontend tests only |
 | `make logs` | Follow the logs of all services |
+
+## Sample Home page content
+
+To fill the Home page with the content from the design mockup (hero, latest guides, "Why Casavia", newsletter band) and a placeholder image:
+
+```bash
+docker compose exec backend python scripts/fill_home_page.py            # publish
+docker compose exec backend python scripts/fill_home_page.py --draft    # save as a draft only
+```
+
+It only changes the existing Home page. Earlier versions stay in the page's History in Wagtail. Replace the placeholder under **Images › "Casavia placeholder (replace me)"**.
 
 ## Testing
 
@@ -115,6 +128,15 @@ Run the tests with `scripts/test.sh` (on Windows, use Git Bash):
 ./scripts/test.sh frontend             # frontend only
 ./scripts/test.sh backend get_page     # only backend/*/tests/get_page/
 ./scripts/test.sh frontend ChatWidget  # only tests matching ChatWidget
+```
+
+Or use the Make shortcuts, which run the same script (from PowerShell too: on Windows the Makefile calls Git Bash at `C:/Program Files/Git/bin/bash.exe`; if yours is elsewhere, pass `BASH="path/to/bash.exe"`):
+
+```bash
+make test                          # backend + frontend
+make test-backend                  # backend only
+make test-frontend                 # frontend only
+make test-backend NAME=get_page    # same as ./scripts/test.sh backend get_page
 ```
 
 - Backend tests run inside the Docker `backend` container when it is running (`docker compose up -d`). Otherwise they run in the local `.venv`, which needs the dependencies (`pip install -r backend/requirements.txt`) and two exported variables, because Django reads its settings from the environment: `DJANGO_SECRET_KEY` (any value) and `DATABASE_URL` (a database you can reach from your computer, e.g. `postgresql://app:<password>@localhost:5432/app` while the Docker `db` service is up).

@@ -42,6 +42,26 @@ class HomeTests(WagtailPageTestCase):
         response = self.client.get(self.homepage.url)
         self.assertTemplateUsed(response, "home/home_page.html")
 
+    def test_homepage_body_accepts_blocks(self):
+        self.homepage.body = [
+            ("quote", {"quote": "Location matters.", "attribution": ""}),
+            ("rich_text", "<h2>Buying</h2>"),
+        ]
+        self.homepage.save()
+        self.homepage.refresh_from_db()
+        self.assertEqual([block.block_type for block in self.homepage.body], ["quote", "rich_text"])
+
+    def test_preview_panel_shows_the_frontend_preview_page(self):
+        from django.test import RequestFactory
+
+        response = self.homepage.serve_preview(RequestFactory().get("/admin/"), self.homepage.default_preview_mode)
+        self.assertContains(response, "/cms-preview?content_type=home.homepage&amp;token=")
+
+    def test_homepage_with_body_is_renderable(self):
+        self.homepage.body = [("quote", {"quote": "Location matters.", "attribution": ""})]
+        self.homepage.save_revision().publish()
+        self.assertPageIsRenderable(self.homepage)
+
     @override_settings(GA4_MEASUREMENT_ID="G-TEST123")
     def test_ga4_tag_is_rendered_when_configured(self):
         response = self.client.get(self.homepage.url)
