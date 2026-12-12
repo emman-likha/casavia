@@ -102,6 +102,19 @@ class FeaturedGuidesBlock(blocks.StructBlock):
         choices=[("latest", "Latest guides"), ("manual", "Hand-picked")],
         default="latest",
     )
+    source = blocks.ChoiceBlock(
+        choices=[
+            ("all", "All articles"),
+            ("page", "This page's articles"),
+            ("chosen", "Articles of a chosen page"),
+        ],
+        default="all",
+        label="From",
+        help_text="Used when mode is Latest guides",
+    )
+    source_page = blocks.PageChooserBlock(
+        required=False, help_text="Used when From is Articles of a chosen page (an article listing such as Guides)"
+    )
     guides = blocks.ListBlock(
         blocks.PageChooserBlock(page_type=ARTICLE_PAGE),
         required=False,
@@ -115,9 +128,15 @@ class FeaturedGuidesBlock(blocks.StructBlock):
 
     def clean(self, value):
         value = super().clean(value)
-        if not self.is_deferred_validation and value["mode"] == "manual" and not value["guides"]:
+        if self.is_deferred_validation:
+            return value
+        if value["mode"] == "manual" and not value["guides"]:
             raise blocks.StructBlockValidationError(
                 block_errors={"guides": ValidationError("Pick at least one guide, or switch to Latest guides.")}
+            )
+        if value["mode"] == "latest" and value["source"] == "chosen" and not value["source_page"]:
+            raise blocks.StructBlockValidationError(
+                block_errors={"source_page": ValidationError("Choose a page, or switch From to another option.")}
             )
         return value
 

@@ -21,15 +21,35 @@ describe("ArticleTemplate", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Deposits" })).toBeTruthy();
   });
 
-  it("links back home in the breadcrumb", () => {
-    render(<ArticleTemplate page={page()} />);
+  it("renders the breadcrumb trail from the API", () => {
+    const breadcrumbs = [
+      { title: "Home", path: "/" },
+      { title: "Guides", path: "/guides" },
+      { title: "Buying", path: "/guides?category=buying" },
+    ];
+    render(<ArticleTemplate page={page({ breadcrumbs })} />);
     const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
     expect(nav.querySelector('a[href="/"]')?.textContent).toBe("Home");
+    expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/guides?category=buying");
   });
 
-  it("handles a page without intro, date or image", () => {
-    render(<ArticleTemplate page={page({ intro: "", updated: null, hero_image: null })} />);
+  it("shows category, reading time and hero caption", () => {
+    render(<ArticleTemplate page={page({ hero_caption: "A courtyard home." })} />);
+    expect(screen.getByText("Renting")).toBeTruthy();
+    expect(screen.getByText("4 min read")).toBeTruthy();
+    expect(screen.getByText("A courtyard home.").tagName).toBe("FIGCAPTION");
+  });
+
+  it("handles a page without intro, date, image, category or reading time", () => {
+    render(
+      <ArticleTemplate
+        page={page({ intro: "", updated: null, hero_image: null, category: null, reading_minutes: null })}
+      />,
+    );
     expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.queryByRole("figure")).toBeNull();
     expect(screen.queryByText(/Updated/)).toBeNull();
+    expect(screen.queryByText(/min read/)).toBeNull();
+    expect(screen.queryByText("Renting")).toBeNull();
   });
 });

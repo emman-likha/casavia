@@ -21,6 +21,11 @@ def site_pages():
     return Page.objects.live().public().descendant_of(site.root_page, inclusive=True)
 
 
+def public_pages():
+    """Every page the public site may show (article listings and their articles included)."""
+    return site_pages()
+
+
 def find_page(path):
     """The specific live page at a frontend path ("/", "/renting", "guides/lisbon/"), or None."""
     site = _default_site()
@@ -28,8 +33,38 @@ def find_page(path):
         return None
     slugs = path.strip("/")
     url_path = site.root_page.url_path + (f"{slugs}/" if slugs else "")
-    page = site_pages().filter(url_path=url_path).first()
+    page = public_pages().filter(url_path=url_path).first()
     return page.specific if page else None
+
+
+def find_listing(path):
+    """The live article listing (Guides, Tips, ...) at a frontend path, or None for any other page."""
+    from cms.models import GuidesIndexPage
+
+    page = find_page(path)
+    return page if isinstance(page, GuidesIndexPage) else None
+
+
+def guides_listing(index, category="", page=1, per_page=9):
+    """One page of the guides directly below index, newest first, optionally of one category.
+
+    Returns (articles, total). Raises ValueError for an unknown category, page < 1, or a page
+    past the end (page 1 of an empty listing is fine).
+    """
+    from cms.models import CATEGORY_CHOICES, ArticlePage
+
+    if category and category not in dict(CATEGORY_CHOICES):
+        raise ValueError(f"Unknown category: {category}")
+    if page < 1 or per_page < 1:
+        raise ValueError("page and per_page start at 1")
+    articles = ArticlePage.objects.live().public().child_of(index)
+    if category:
+        articles = articles.filter(category=category)
+    total = articles.count()
+    if page > 1 and (page - 1) * per_page >= total:
+        raise ValueError(f"Page {page} is past the end")
+    start = (page - 1) * per_page
+    return list(articles.order_by("-first_published_at", "-id")[start : start + per_page]), total
 
 
 def find_preview_page(content_type, token):

@@ -33,3 +33,18 @@ def test_pages_endpoint_lists_indexable_pages(client, publish_article):
     assert "/shown" in paths
     assert "/hidden-from-search" not in paths
     assert set(res.json()[0]) == {"path", "title", "type", "updated"}
+
+
+@pytest.mark.django_db
+def test_pages_endpoint_lists_folders(client, publish_in_folder):
+    publish_in_folder("Tip one", slug="tip-one")
+    paths = [page["path"] for page in client.get("/api/cms/pages").json()]
+    assert "/tips" in paths
+    assert "/tips/tip-one" in paths
+
+
+@pytest.mark.django_db
+def test_page_endpoint_serves_folder_as_listing(client, folder):
+    response = client.get("/api/cms/page", {"path": "/tips"})
+    assert response.status_code == 200
+    assert response.json()["type"] == "guides"

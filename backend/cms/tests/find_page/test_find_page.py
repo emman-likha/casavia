@@ -39,3 +39,14 @@ def test_unknown_path_is_none():
 def test_unpublished_page_is_none(publish_article):
     publish_article("Draft").unpublish()
     assert find_page("/draft") is None
+
+
+@pytest.mark.django_db
+def test_folder_path_is_its_listing_page(folder):
+    assert find_page("/tips") == folder
+
+
+@pytest.mark.django_db
+def test_article_in_folder_is_found(publish_in_folder):
+    publish_in_folder("Tip one", slug="tip-one")
+    assert find_page("/tips/tip-one").title == "Tip one"

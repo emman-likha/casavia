@@ -63,3 +63,5 @@ desktop.ini
 # ─── Project-specific ────────────────────────────────────
 docs/
 .claude/
+
+.agents/

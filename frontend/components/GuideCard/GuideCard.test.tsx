@@ -14,6 +14,16 @@ describe("GuideCard", () => {
     expect(screen.getByText("04 Nov 2026").tagName).toBe("TIME");
   });
 
+  it("shows the category above the title", () => {
+    render(<GuideCard guide={card()} />);
+    expect(screen.getByText("Renting")).toBeTruthy();
+  });
+
+  it("leaves out the category when there is none", () => {
+    render(<GuideCard guide={card({ category: null })} />);
+    expect(screen.queryByText("Renting")).toBeNull();
+  });
+
   it("uses the given heading level", () => {
     render(<GuideCard guide={card()} headingLevel={2} />);
     expect(screen.getByRole("heading", { level: 2, name: "Renting in Singapore" })).toBeTruthy();

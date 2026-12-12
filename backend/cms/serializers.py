@@ -20,7 +20,13 @@ CARD_IMAGE = "fill-600x400"
 CONTENT_IMAGE = "width-1600"
 SOCIAL_IMAGE = "fill-1200x630"
 
-PAGE_TYPES = {"HomePage": "home", "ArticlePage": "article"}
+PAGE_TYPES = {
+    "HomePage": "home",
+    "ArticlePage": "article",
+    "GuidesIndexPage": "guides",
+}
+
+WORDS_PER_MINUTE = 200
 
 
 def page_path(page):
@@ -82,6 +88,52 @@ def serialize_embed(value):
     return data
 
 
+def serialize_category(page):
+    """{value, label} of an article's category, or None when it has none."""
+    value = getattr(page, "category", "")
+    if not value:
+        return None
+    return {"value": value, "label": page.get_category_display()}
+
+
+def page_image(page):
+    """The page's main image: its hero image, else its social image."""
+    return getattr(page, "hero_image", None) or getattr(page, "og_image", None)
+
+
+def reading_minutes(page):
+    """Estimated reading time of a page's intro and text blocks, at least 1 minute."""
+    from django.utils.html import strip_tags
+
+    texts = [getattr(page, "intro", "") or ""]
+    for child in getattr(page, "body", []) or []:
+        if child.block_type == "rich_text":
+            texts.append(strip_tags(child.value.source))
+        elif child.block_type == "quote":
+            texts.append(child.value["quote"])
+    words = sum(len(text.split()) for text in texts)
+    return max(1, round(words / WORDS_PER_MINUTE))
+
+
+def serialize_breadcrumbs(page):
+    """Trail from the site's Home page to this page as [{title, path}].
+
+    An article inside an article listing (Guides, Tips, ...) ends with its category (linking to the filtered
+    listing) instead of its own title, as in the design. The last item is the current one.
+    """
+    from cms.models import GuidesIndexPage
+
+    ancestors = list(page.get_ancestors().filter(depth__gte=2).specific())
+    crumbs = [{"title": ancestor.title, "path": page_path(ancestor)} for ancestor in ancestors]
+    parent = ancestors[-1] if ancestors else None
+    category = serialize_category(page)
+    if category and isinstance(parent, GuidesIndexPage):
+        crumbs.append({"title": category["label"], "path": f"{page_path(parent)}?category={category['value']}"})
+    else:
+        crumbs.append({"title": page.title, "path": page_path(page)})
+    return crumbs
+
+
 def serialize_page_card(page):
     """The summary of a page used in cards and listings."""
     if page is None:
@@ -93,21 +145,23 @@ def serialize_page_card(page):
         "title": page.title,
         "path": page_path(page),
         "intro": getattr(page, "intro", "") or "",
-        "image": serialize_image(getattr(page, "og_image", None), CARD_IMAGE),
+        "category": serialize_category(page),
+        "image": serialize_image(page_image(page), CARD_IMAGE),
         "updated": page.last_published_at.isoformat() if page.last_published_at else None,
     }
 
 
-def resolve_latest_guides(count, exclude_ids=()):
-    """Newest live articles as cards, for Featured guides in "latest" mode."""
+def resolve_latest_guides(count, exclude_ids=(), parent=None):
+    """Newest live articles as cards, for Featured guides in "latest" mode.
+
+    With a parent, only the articles directly below it; without one, articles from the whole site.
+    """
     from cms.models import ArticlePage
 
-    articles = (
-        ArticlePage.objects.live()
-        .public()
-        .exclude(id__in=list(exclude_ids))
-        .order_by("-first_published_at", "-id")[:count]
-    )
+    articles = ArticlePage.objects.live().public().exclude(id__in=list(exclude_ids))
+    if parent is not None:
+        articles = articles.child_of(parent)
+    articles = articles.order_by("-first_published_at", "-id")[:count]
     return [serialize_page_card(article) for article in articles]
 
 
@@ -137,15 +191,39 @@ def serialize_value(block, value):
     return value
 
 
-def serialize_body(stream_value):
-    """A StreamField value as [{type, id, value}], with "latest" featured guides filled in."""
+def latest_guides_source(value, page=None):
+    """Which page's articles a Featured guides block in "latest" mode lists.
+
+    None means articles from the whole site; False means nothing to show (the page isn't saved
+    yet, or the chosen page is missing or unpublished). Blocks saved before "From" existed list
+    the whole site.
+    """
+    source = value.get("source") or "all"
+    if source == "page":
+        return page if page is not None and page.id is not None else False
+    if source == "chosen":
+        chosen = value.get("source_page")
+        return chosen if chosen is not None and chosen.live else False
+    return None
+
+
+def serialize_body(stream_value, page=None):
+    """A StreamField value as [{type, id, value}], with "latest" featured guides filled in.
+
+    page is the page the body belongs to, for Featured guides set to "This page's articles".
+    """
     body = []
     for child in stream_value:
         value = serialize_value(child.block, child.value)
         if child.block_type == "featured_guides" and child.value["mode"] == "latest":
             featured = child.value["featured_guide"]
-            value["guides"] = resolve_latest_guides(
-                child.value["count"], exclude_ids=[featured.id] if featured else []
+            parent = latest_guides_source(child.value, page)
+            value["guides"] = (
+                []
+                if parent is False
+                else resolve_latest_guides(
+                    child.value["count"], exclude_ids=[featured.id] if featured else [], parent=parent
+                )
             )
         body.append({"type": child.block_type, "id": child.id, "value": value})
     return body
@@ -157,9 +235,13 @@ def serialize_page(page):
     og_image = getattr(page, "og_image", None)
     social = serialize_image(og_image, SOCIAL_IMAGE)
     data = serialize_page_card(page)
+    is_article = page_type(page) == "article"
     data.update(
-        hero_image=serialize_image(og_image, CONTENT_IMAGE),
-        body=serialize_body(page.body) if hasattr(page, "body") else [],
+        hero_image=serialize_image(page_image(page), CONTENT_IMAGE),
+        hero_caption=getattr(page, "hero_caption", "") or "",
+        reading_minutes=reading_minutes(page) if is_article else None,
+        breadcrumbs=serialize_breadcrumbs(page),
+        body=serialize_body(page.body, page=page) if hasattr(page, "body") else [],
         seo={
             "title": page.seo_title or page.title,
             "description": page.search_description or "",

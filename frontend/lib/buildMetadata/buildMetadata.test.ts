@@ -10,9 +10,13 @@ const page: CmsPage = {
   title: "Buying abroad",
   path: "/buying-abroad",
   intro: "",
+  category: null,
   image: null,
   updated: "2026-03-12T09:30:00+00:00",
   hero_image: null,
+  hero_caption: "",
+  reading_minutes: 1,
+  breadcrumbs: [],
   body: [],
   seo: {
     title: "Buying property abroad",

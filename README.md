@@ -79,7 +79,20 @@ Docker reads the root `.env` for every service. If you run `npm run dev` directl
 cp frontend/.env.example frontend/.env.local
 ```
 
-The backend has no separate env file: run it through Docker, which passes the root `.env` to it.
+Docker Compose passes the root `.env` to the backend container. A Django process started directly from your terminal reads that terminal's environment variables.
+
+### Running only the backend
+
+`scripts/backend.sh` (Git Bash on Windows) starts the backend and runs migrations first:
+
+```bash
+./scripts/backend.sh          # or: make backend        - db, redis, Django and Celery in Docker
+./scripts/backend.sh local    # or: make backend-local  - db and redis in Docker, Django and Celery from .venv
+```
+
+Local mode reads the root `.env` and points `DATABASE_URL`, `REDIS_URL` and `FRONTEND_INTERNAL_URL` at `localhost` (database on port 5433, Redis on 6379), so the root `.venv` needs the backend dependencies (`pip install -r backend/requirements.txt`). Stop it with Ctrl+C. In Docker mode Ctrl+C only stops the logs; stop the containers with `make down`.
+
+If PostgreSQL, Redis and the Celery worker are already running in Docker, use `make backend-cli` to start just Django. Set `DJANGO_SECRET_KEY`, `DATABASE_URL` (Docker PostgreSQL at `127.0.0.1:5433`) and `REDIS_URL` (`redis://127.0.0.1:6379/0`) in that terminal first. The target uses `venv`, then `.venv`, then `python` on your PATH. Set `BACKEND_PYTHON` to use a different interpreter.
 
 ## Local URLs
 
@@ -95,23 +108,20 @@ The backend has no separate env file: run it through Docker, which passes the ro
 | --- | --- |
 | `make up` | Build and start all services |
 | `make down` | Stop all services |
+| `make recreate` | Rebuild and recreate every service except the database (data and uploads are kept) |
 | `make migrate` | Run Django migrations |
 | `make superuser` | Create a Wagtail admin user |
 | `make test` | Run backend and frontend tests (`scripts/test.sh`) |
 | `make test-backend` | Run backend tests only |
 | `make test-frontend` | Run frontend tests only |
 | `make logs` | Follow the logs of all services |
+| `make backend` | Start only the backend in Docker (db, redis, Django, Celery) and run migrations |
+| `make backend-local` | Start db and redis in Docker, run Django and Celery from the local `.venv` |
+| `make backend-cli` | Run Django directly from the current terminal |
 
-## Sample Home page content
+## Authoring CMS content
 
-To fill the Home page with the content from the design mockup (hero, latest guides, "Why Casavia", newsletter band) and a placeholder image:
-
-```bash
-docker compose exec backend python scripts/fill_home_page.py            # publish
-docker compose exec backend python scripts/fill_home_page.py --draft    # save as a draft only
-```
-
-It only changes the existing Home page. Earlier versions stay in the page's History in Wagtail. Replace the placeholder under **Images › "Casavia placeholder (replace me)"**.
+In Wagtail, edit the existing Home page and add a Guides Index page beneath it. Use the slug `guides` for the main listing at `/guides`. Create Article pages under the Guides Index and publish them when they are ready.
 
 ## Testing
 
