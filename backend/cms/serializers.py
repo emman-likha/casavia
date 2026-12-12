@@ -75,6 +75,41 @@ def serialize_link(value):
     return None
 
 
+def serialize_navigation_links(stream):
+    """Serialize configured destinations in order, omitting unpublished or missing pages."""
+    links = []
+    for block in stream:
+        link = serialize_link(block.value)
+        if link and link["href"]:
+            links.append({"label": link["label"], "href": link["href"]})
+    return links
+
+
+def serialize_navbar(navbar):
+    """Use the same data shape for the published Navbar and unsaved previews."""
+    return {
+        "brand": navbar.brand,
+        "links": serialize_navigation_links(navbar.links),
+        "primary_action": next(iter(serialize_navigation_links(navbar.primary_action)), None),
+        "locale_label": navbar.locale_label,
+        "locale_links": serialize_navigation_links(navbar.locale_links),
+    }
+
+
+def serialize_footer(footer):
+    """Use the same data shape for the published Footer and unsaved previews."""
+    return {
+        "description": footer.description,
+        "email": footer.email,
+        "phone": footer.phone,
+        "address": footer.address,
+        "explore_links": serialize_navigation_links(footer.explore_links),
+        "topic_links": serialize_navigation_links(footer.topic_links),
+        "social_links": serialize_navigation_links(footer.social_links),
+        "legal_links": serialize_navigation_links(footer.legal_links),
+    }
+
+
 def serialize_embed(value):
     """Embed URL plus the provider's HTML when it can be fetched (it is cached by Wagtail)."""
     if value is None:

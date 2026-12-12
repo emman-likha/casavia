@@ -42,6 +42,18 @@ class LinkBlock(blocks.StructBlock):
         )
 
 
+class NavigationLinkBlock(LinkBlock):
+    """Accept an internal path with a query or fragment as well as a page or web URL."""
+
+    url = blocks.RegexBlock(
+        r"\A(?:/(?!/)[^\s\\]*|https?://[^/\s\\?#]+[^\s\\]*)\Z",
+        required=False,
+        max_length=2048,
+        label="URL or site path",
+        help_text="For example /guides?category=buying or https://example.com.",
+    )
+
+
 # --- Article content -------------------------------------------------------
 
 
