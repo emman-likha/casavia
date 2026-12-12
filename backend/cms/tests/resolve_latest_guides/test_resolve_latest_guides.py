@@ -29,3 +29,10 @@ def test_skips_unpublished_articles(publish_article):
 @pytest.mark.django_db
 def test_no_articles_gives_empty_list():
     assert resolve_latest_guides(6) == []
+
+
+@pytest.mark.django_db
+def test_parent_limits_to_its_children(guides_page, publish_guide, publish_article):
+    publish_guide("In guides")
+    publish_article("Under home")
+    assert [card["title"] for card in resolve_latest_guides(5, parent=guides_page)] == ["In guides"]

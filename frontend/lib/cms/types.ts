@@ -5,12 +5,15 @@ export type CmsImage = { url: string; width: number; height: number; alt: string
 
 export type CmsLink = { label: string; href: string; external: boolean };
 
+export type Category = { value: string; label: string };
+
 export type PageCard = {
   id: number;
   type: string;
   title: string;
   path: string;
   intro: string;
+  category: Category | null;
   image: CmsImage | null;
   updated: string | null;
 };
@@ -31,6 +34,9 @@ export type FeaturedGuidesValue = {
   heading: string;
   featured_guide: PageCard | null;
   mode: "latest" | "manual";
+  /** Where "latest" guides come from: the whole site, this page's articles, or source_page's. */
+  source: "all" | "page" | "chosen";
+  source_page: PageCard | null;
   guides: PageCard[];
   count: number;
   view_all: CmsLink | null;
@@ -85,8 +91,15 @@ export type BodyBlock =
   | Block<"video", VideoValue>
   | Block<"quote", QuoteValue>;
 
+export type Breadcrumb = { title: string; path: string };
+
 export type CmsPage = PageCard & {
   hero_image: CmsImage | null;
+  hero_caption: string;
+  /** Estimated reading time, articles only. */
+  reading_minutes: number | null;
+  /** Home first; the last item is the current page (or an article's category). */
+  breadcrumbs: Breadcrumb[];
   body: BodyBlock[];
   seo: {
     title: string;
@@ -95,4 +108,14 @@ export type CmsPage = PageCard & {
     noindex: boolean;
     og_image: string | null;
   };
+};
+
+/** One page of the Guides listing (GET /api/cms/guides). */
+export type GuidesListing = {
+  items: PageCard[];
+  total: number;
+  page: number;
+  pages: number;
+  category: string;
+  categories: Category[];
 };

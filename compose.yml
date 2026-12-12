@@ -9,7 +9,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-    ports: ["5432:5432"]
+    ports: ["5433:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -17,6 +17,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    ports: ["6379:6379"]        # lets a backend run outside Docker reach it (scripts/backend.sh local)
 
   backend:
     build: ./backend

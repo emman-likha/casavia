@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: PageProps<"/[[...slug]]">): P
   return page ? buildMetadata(page) : {};
 }
 
-export default function Page({ params }: PageProps<"/[[...slug]]">) {
+export default function Page({ params, searchParams }: PageProps<"/[[...slug]]">) {
   return (
     <Suspense fallback={null}>
-      <CmsPageView params={params} />
+      <CmsPageView params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

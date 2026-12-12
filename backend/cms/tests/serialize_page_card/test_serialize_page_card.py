@@ -30,3 +30,17 @@ def test_home_card_has_empty_intro(home_page):
 
 def test_none_page_is_none():
     assert serialize_page_card(None) is None
+
+
+@pytest.mark.django_db
+def test_card_has_category_and_prefers_the_hero_image(publish_guide, image):
+    card = serialize_page_card(publish_guide("Mortgage basics", category="buying", hero_image=image))
+    assert card["category"] == {"value": "buying", "label": "Buying"}
+    assert card["image"]["url"].endswith(".png")
+    assert card["path"] == "/guides/mortgage-basics"
+
+
+@pytest.mark.django_db
+def test_card_without_category(make_article, home_page):
+    assert serialize_page_card(make_article())["category"] is None
+    assert serialize_page_card(home_page)["category"] is None

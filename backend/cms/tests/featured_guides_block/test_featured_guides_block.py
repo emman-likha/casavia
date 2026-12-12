@@ -66,3 +66,21 @@ def test_defaults():
     block = FeaturedGuidesBlock()
     assert block.child_blocks["mode"].get_default() == "latest"
     assert block.child_blocks["count"].get_default() == 6
+
+
+def test_source_defaults_to_all():
+    assert FeaturedGuidesBlock().child_blocks["source"].get_default() == "all"
+
+
+@pytest.mark.django_db
+def test_chosen_source_without_page_is_invalid(empty_link):
+    raw = raw_featured(empty_link, source="chosen", source_page=None)
+    with pytest.raises(StructBlockValidationError) as err:
+        clean_block(FeaturedGuidesBlock(), raw)
+    assert "source_page" in err.value.block_errors
+
+
+@pytest.mark.django_db
+def test_chosen_source_with_page_is_valid(empty_link, guides_page):
+    value = clean_block(FeaturedGuidesBlock(), raw_featured(empty_link, source="chosen", source_page=guides_page.id))
+    assert value["source_page"].id == guides_page.id

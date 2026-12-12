@@ -10,6 +10,8 @@ const value: FeaturedGuidesValue = {
   heading: "Latest guides",
   featured_guide: card({ id: 1, title: "Featured one", path: "/featured" }),
   mode: "latest",
+  source: "all",
+  source_page: null,
   guides: [card({ id: 2, title: "Second", path: "/second" }), card({ id: 3, title: "Third", path: "/third" })],
   count: 6,
   view_all: { label: "View all guides", href: "/guides", external: false },

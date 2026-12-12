@@ -54,3 +54,27 @@ def test_article_body_offers_every_page_block():
 def test_preview_panel_shows_the_frontend_preview_page(publish_article, preview_token):
     _, _, src = preview_token(publish_article("Renting"))
     assert "/cms-preview?content_type=cms.articlepage&token=" in src
+
+
+def test_articles_cannot_have_child_pages():
+    assert ArticlePage.allowed_subpage_models() == []
+
+
+def test_articles_only_live_in_article_listings():
+    from cms.models import GuidesIndexPage
+
+    assert ArticlePage.allowed_parent_page_models() == [GuidesIndexPage]
+
+
+@pytest.mark.django_db
+def test_articles_can_be_added_to_any_listing_but_not_home(home_page, guides_page, folder):
+    assert ArticlePage.can_create_at(guides_page)
+    assert ArticlePage.can_create_at(folder)
+    assert not ArticlePage.can_create_at(home_page)
+
+
+@pytest.mark.django_db
+def test_article_url_keeps_the_folder_slug(publish_in_folder):
+    from cms.serializers import page_path
+
+    assert page_path(publish_in_folder("Tip one", slug="tip-one")) == "/tips/tip-one"

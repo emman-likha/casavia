@@ -49,3 +49,29 @@ def test_home_page_payload(home_page):
     assert data["path"] == "/"
     assert data["body"] == []
     assert data["seo"]["noindex"] is False
+
+
+@pytest.mark.django_db
+def test_article_has_hero_caption_reading_time_and_breadcrumbs(publish_guide, image):
+    article = publish_guide(
+        "How to buy abroad",
+        category="buying",
+        hero_image=image,
+        hero_caption="A courtyard home.",
+        body=[("rich_text", "<p>" + "word " * 400 + "</p>")],
+    )
+    data = serialize_page(article)
+    assert data["hero_image"]["url"].endswith(".png")
+    assert data["hero_caption"] == "A courtyard home."
+    assert data["reading_minutes"] == 2
+    assert data["breadcrumbs"][-1] == {"title": "Buying", "path": "/guides?category=buying"}
+
+
+@pytest.mark.django_db
+def test_guides_page_payload(guides_page):
+    data = serialize_page(guides_page)
+    assert data["type"] == "guides"
+    assert data["path"] == "/guides"
+    assert data["intro"] == "Practical, independent advice."
+    assert data["reading_minutes"] is None
+    assert data["hero_caption"] == ""

@@ -48,6 +48,32 @@ def publish_article(home_page):
 
 
 @pytest.fixture
+def guides_page(home_page):
+    """A published Guides listing page at /guides."""
+    from cms.models import GuidesIndexPage
+
+    index = GuidesIndexPage(title="Guides", slug="guides", intro="Practical, independent advice.")
+    home_page.add_child(instance=index)
+    index.save_revision().publish()
+    index.refresh_from_db()
+    return index
+
+
+@pytest.fixture
+def publish_guide(guides_page):
+    """Create and publish an ArticlePage inside the Guides listing."""
+
+    def _publish(title="Renting in Singapore", **fields):
+        article = ArticlePage(title=title, **fields)
+        guides_page.add_child(instance=article)
+        article.save_revision().publish()
+        article.refresh_from_db()
+        return article
+
+    return _publish
+
+
+@pytest.fixture
 def preview_token(rf):
     """Simulate the editor's preview panel: returns (content_type, token) for a page's unsaved edits."""
     from urllib.parse import parse_qs, urlparse
@@ -70,3 +96,29 @@ def url_link():
 @pytest.fixture
 def empty_link():
     return {"label": "", "page": None, "url": ""}
+
+
+@pytest.fixture
+def folder(home_page):
+    """A second published article listing (folder) "Tips" at /tips."""
+    from cms.models import GuidesIndexPage
+
+    tips = GuidesIndexPage(title="Tips", slug="tips")
+    home_page.add_child(instance=tips)
+    tips.save_revision().publish()
+    tips.refresh_from_db()
+    return tips
+
+
+@pytest.fixture
+def publish_in_folder(folder):
+    """Create and publish an ArticlePage inside the "Tips" folder."""
+
+    def _publish(title="Tip one", **fields):
+        article = ArticlePage(title=title, **fields)
+        folder.add_child(instance=article)
+        article.save_revision().publish()
+        article.refresh_from_db()
+        return article
+
+    return _publish
