@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "search",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
+    "wagtail.contrib.settings",
     "wagtail.embeds",
     "wagtail.sites",
     "wagtail.users",
@@ -213,7 +214,7 @@ CELERY_BROKER_URL = os.environ.get("REDIS_URL")
 REVALIDATE_SECRET = os.environ.get("REVALIDATE_SECRET")
 FRONTEND_INTERNAL_URL = os.environ.get("FRONTEND_INTERNAL_URL", "http://frontend:3000")
 
-# Wagtail's preview panel shows the Next.js page (frontend/app/cms-preview) instead of a
+# Wagtail's preview panel shows the Next.js /cms-preview route instead of a
 # Django template. The URL is loaded by the editor's browser, so it is the public site URL.
 WAGTAIL_HEADLESS_PREVIEW = {
     "CLIENT_URLS": {

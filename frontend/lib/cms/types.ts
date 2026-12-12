@@ -4,6 +4,25 @@
 export type CmsImage = { url: string; width: number; height: number; alt: string };
 
 export type CmsLink = { label: string; href: string; external: boolean };
+export type NavigationLink = Pick<CmsLink, "label" | "href">;
+export type NavbarSettings = {
+  brand: string;
+  links: NavigationLink[];
+  primary_action: NavigationLink | null;
+  locale_label: string;
+  locale_links: NavigationLink[];
+};
+export type FooterSettings = {
+  description: string;
+  email: string;
+  phone: string;
+  address: string;
+  explore_links: NavigationLink[];
+  topic_links: NavigationLink[];
+  social_links: NavigationLink[];
+  legal_links: NavigationLink[];
+};
+export type SiteNavigation = { navbar: NavbarSettings; footer: FooterSettings };
 
 export type Category = { value: string; label: string };
 

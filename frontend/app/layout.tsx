@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fraunces.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <main className="flex-1">{children}</main>
+        {children}
       </body>
       {ga4MeasurementId ? <GoogleAnalytics gaId={ga4MeasurementId} /> : null}
     </html>

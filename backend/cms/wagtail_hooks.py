@@ -2,7 +2,7 @@
 
 Articles open a sidebar submenu, like Pages: "All articles", then one entry per article folder.
 A folder is an article listing page (Guides, Tips, ...): an article's folder is its parent.
-Listings and their articles are managed here, so they are hidden from the Pages tree.
+Editors manage listing pages and their articles from this menu.
 """
 
 from django.db.models import Count, OuterRef, Subquery
@@ -12,15 +12,20 @@ from django.urls import path, reverse
 from django.utils.functional import cached_property
 from django_filters import ModelChoiceFilter
 from wagtail import hooks
+from wagtail.admin.api.views import PagesAdminAPIViewSet
 from wagtail.admin.menu import Menu, MenuItem, SubmenuMenuItem
 from wagtail.admin.ui.tables import Column
 from wagtail.admin.views.pages.listing import IndexView, PageFilterSet
 from wagtail.admin.viewsets.pages import PageListingViewSet
 from wagtail.admin.widgets.button import HeaderButton
+from wagtail.contrib.settings.registry import SettingMenuItem
 from wagtail.models import Site
 from wagtail.permissions import page_permission_policy
 
-from cms.models import ArticlePage, GuidesIndexPage
+from cms.models import ArticlePage, Footer, GuidesIndexPage, Navbar
+
+ARTICLE_PAGE_TYPES = (GuidesIndexPage, ArticlePage)
+NAVIGATION_SETTINGS = (Navbar, Footer)
 
 
 def article_folders(user=None):
@@ -116,8 +121,7 @@ class ArticleIndexView(IndexView):
 
     @cached_property
     def header_buttons(self):
-        # The folder's own page (intro, SEO, sections below the grid) is edited from here,
-        # since listings are hidden from the Pages tree.
+        # Offer a shortcut to edit the folder's own page from its article list.
         buttons = list(super().header_buttons)
         if self.folder and self.folder.permissions_for_user(self.request.user).can_edit():
             url = reverse("wagtailadmin_pages:edit", args=(self.folder.pk,))
@@ -155,6 +159,17 @@ def register_articles_menu():
     return SubmenuMenuItem("Articles", ArticlesMenu(), name="articles", icon_name="doc-full", order=101)
 
 
+@hooks.register("register_admin_menu_item")
+def register_navigators_menu():
+    menu = Menu(items=[SettingMenuItem(model, icon="list-ul", order=index) for index, model in enumerate(NAVIGATION_SETTINGS)])
+    return SubmenuMenuItem("Navigators", menu, name="navigators", icon_name="site", order=102)
+
+
+@hooks.register("construct_settings_menu")
+def hide_navigators_from_settings(request, menu_items):
+    menu_items[:] = [item for item in menu_items if getattr(item, "model", None) not in NAVIGATION_SETTINGS]
+
+
 @hooks.register("after_publish_page")
 def redirect_listing_to_articles(request, page):
     """Open the folder's article list after publishing a Guides Index page."""
@@ -164,10 +179,19 @@ def redirect_listing_to_articles(request, page):
 
 @hooks.register("construct_explorer_page_queryset")
 def hide_articles_from_explorer(parent_page, pages, request):
-    """Leave article listings and articles out of the Pages tree; the Articles menu manages them.
+    """Hide article listings and individual articles from Pages."""
+    return pages.not_type(*ARTICLE_PAGE_TYPES)
 
-    Inside a listing they still show, because Wagtail returns there after an article is saved.
-    """
-    if parent_page is not None and isinstance(parent_page.specific, GuidesIndexPage):
-        return pages
-    return pages.not_type(GuidesIndexPage, ArticlePage)
+
+class ExplorerPagesAPIViewSet(PagesAdminAPIViewSet):
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.request.GET.get("for_explorer"):
+            # The sidebar uses the serialized child count to show the folder icon and arrow.
+            context["base_queryset"] = context["base_queryset"].not_type(*ARTICLE_PAGE_TYPES)
+        return context
+
+
+@hooks.register("construct_admin_api")
+def register_explorer_pages_endpoint(router):
+    router.register_endpoint("pages", ExplorerPagesAPIViewSet)

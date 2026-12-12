@@ -1,21 +1,62 @@
 """Read-only JSON API that the Next.js frontend renders the public site from."""
 
+import json
+from typing import Literal
+
+from django.contrib.contenttypes.models import ContentType
+from django.core.signing import BadSignature, TimestampSigner
 from django.http import Http404, HttpResponse
 from ninja import Router
+from wagtail_headless_preview.models import PagePreview
 
-from cms.models import CATEGORY_CHOICES
+from cms.models import CATEGORY_CHOICES, Footer, Navbar
+from cms.navigation_previews import NAVIGATION_PREVIEW_SALT
 from cms.queries import (
+    PREVIEW_MAX_AGE,
     find_listing,
     find_page,
     find_preview_page,
     guides_listing,
     public_pages,
 )
-from cms.serializers import page_path, page_type, serialize_page, serialize_page_card
+from cms.serializers import (
+    page_path,
+    page_type,
+    serialize_footer,
+    serialize_navbar,
+    serialize_page,
+    serialize_page_card,
+)
 
 GUIDES_PER_PAGE = 9
 
 router = Router(tags=["cms"])
+
+
+@router.get("/navigation")
+def get_navigation(request):
+    """Site-wide navigation, with model defaults until an editor saves each setting."""
+    navbar = Navbar.objects.first() or Navbar()
+    footer = Footer.objects.first() or Footer()
+
+    return {
+        "navbar": serialize_navbar(navbar),
+        "footer": serialize_footer(footer),
+    }
+
+
+@router.get("/navigation/preview")
+def get_navigation_preview(request, response: HttpResponse, token: str, navigator: Literal["navbar", "footer"] = "navbar"):
+    """Read an unsaved snapshot using a fresh token from the corresponding Wagtail editor."""
+    model = Navbar if navigator == "navbar" else Footer
+    try:
+        TimestampSigner(salt=NAVIGATION_PREVIEW_SALT.format(navigator)).unsign(token, max_age=PREVIEW_MAX_AGE)
+        preview = PagePreview.objects.get(content_type=ContentType.objects.get_for_model(model), token=token)
+    except (BadSignature, PagePreview.DoesNotExist) as error:
+        raise Http404(f"{model._meta.verbose_name} preview link is invalid or has expired") from error
+
+    response["Cache-Control"] = "no-store"
+    return json.loads(preview.content_json)
 
 
 @router.get("/pages")
@@ -67,7 +108,7 @@ def list_guides(request, path: str = "/guides", category: str = "", page: int = 
 
 @router.get("/preview")
 def get_preview(request, response: HttpResponse, content_type: str, token: str):
-    """The unsaved draft shown in Wagtail's preview panel (frontend/app/cms-preview).
+    """The unsaved page draft shown in Wagtail's preview panel at /cms-preview.
 
     Only works with a fresh, signed token from the preview panel. Never cached.
     """
