@@ -10,10 +10,10 @@ import ValuePointsBlock from "@/components/blocks/ValuePointsBlock/ValuePointsBl
 import VideoBlock from "@/components/blocks/VideoBlock/VideoBlock";
 import type { BodyBlock } from "@/lib/cms/types";
 
-type Props = { blocks: BodyBlock[]; firstHeroIsH1?: boolean };
+type Props = { blocks: BodyBlock[]; firstHeroIsH1?: boolean; preview?: boolean };
 
 /** Render a Wagtail StreamField: one component per block type, in the editor's order. */
-export default function StreamField({ blocks, firstHeroIsH1 = false }: Props) {
+export default function StreamField({ blocks, firstHeroIsH1 = false, preview = false }: Props) {
   const firstHeroId = firstHeroIsH1 ? blocks.find((block) => block.type === "hero")?.id : undefined;
   return (
     <>
@@ -43,7 +43,11 @@ export default function StreamField({ blocks, firstHeroIsH1 = false }: Props) {
             // A block added in Wagtail before the frontend knows it: skip it instead of crashing.
             return null;
         }
-      })}
+      }).map((element, index) => preview && element ? (
+        <div key={blocks[index].id || index} data-preview-path={`body.${blocks[index].id || "new"}:${index}`}>
+          {element}
+        </div>
+      ) : element)}
     </>
   );
 }

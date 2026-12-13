@@ -1,0 +1,14 @@
+{% load i18n wagtailadmin_tags wagtailcore_tags %}
+{% include "wagtailadmin/shared/field.html" with show_label=False help_text=self.help_text %}
+
+{% if self.field_name == "title" and self.request.resolver_match.view_name == "wagtailadmin_pages:edit" %}
+    {% with request=self.request %}
+        {% pageurl self.instance as page_url %}
+        {% if page_url %}
+            <p class="w-mt-2 w-text-14 w-text-text-meta w-break-words" data-page-title-url>
+                {% translate "Page URL" %}
+                <code>{% if page_url|slice:":1" == "/" %}{{ request.get_host }}{% endif %}{% if page_url != "/" %}{{ page_url }}{% endif %}</code>
+            </p>
+        {% endif %}
+    {% endwith %}
+{% endif %}

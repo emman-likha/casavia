@@ -12,6 +12,12 @@ const settings = {
 };
 
 describe("Navbar", () => {
+  it.each([true, false, undefined])("only sticks when the setting is on (%s)", (sticky) => {
+    render(<Navbar settings={{ ...settings, sticky }} />);
+
+    expect(screen.getByRole("banner").classList.contains("site-navbar-sticky")).toBe(sticky === true);
+  });
+
   it("renders the wordmark, primary links, and contact action", () => {
     render(<Navbar settings={settings} />);
 

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import Navbar from "@/components/Navbar/Navbar";
+import PreviewEditMode from "@/components/PreviewEditMode/PreviewEditMode";
 import { getNavigationPreview } from "@/lib/getNavigationPreview/getNavigationPreview";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -18,5 +19,5 @@ export default async function NavbarPreview({ searchParams }: Props) {
     );
   }
 
-  return <Navbar settings={navbar} />;
+  return <><PreviewEditMode /><Navbar settings={navbar} preview /></>;
 }

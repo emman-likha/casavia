@@ -1,0 +1,23 @@
+{% extends "wagtailadmin/login.html" %}
+{% load i18n static %}
+
+{% block branding_title %}Casavia{% endblock %}
+{% block bodyclass %}{{ block.super }} casavia-login{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/admin-login.css' %}">
+{% endblock %}
+
+{% block furniture %}
+    <div class="casavia-login-layout">
+        <div class="casavia-login-brand">
+            <span class="casavia-login-wordmark">Casavia</span>
+            <span>{% trans "Editorial workspace" %}</span>
+        </div>
+        {{ block.super }}
+    </div>
+{% endblock %}
+
+{% block branding_login %}{% trans "Sign in" %}{% endblock %}
+{% block branding_logo %}{% endblock %}

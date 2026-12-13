@@ -14,9 +14,11 @@ def test_navbar_editor_previews_unsaved_form_values(admin_client):
     preview_url = reverse("wagtailsettings:preview_on_edit", args=args)
     assert editor.status_code == 200
     assert preview_url in editor.content.decode()
+    assert 'name="sticky"' in editor.content.decode()
 
     response = admin_client.post(preview_url, {
         "brand": "Draft Casavia",
+        "sticky": "on",
         "locale_label": "English",
         "links-count": 0,
         "primary_action-count": 0,
@@ -27,15 +29,19 @@ def test_navbar_editor_previews_unsaved_form_values(admin_client):
     response = admin_client.get(preview_url, {"in_preview_panel": "true"})
     assert response.status_code == 200
     assert "no-store" in response["Cache-Control"].split(", ")
+    assert "data-site-preview" in response.rendered_content
+    assert 'referrerpolicy="origin"' in response.rendered_content
     url = urlsplit(response.context_data["preview_url"])
     assert url.path == "/cms-preview/navbar"
 
     token = parse_qs(url.query)["token"][0]
     draft = admin_client.get("/api/cms/navigation/preview", {"token": token}).json()
     assert draft["brand"] == "Draft Casavia"
+    assert draft["sticky"] is True
     assert draft["links"] == []
     navbar.refresh_from_db()
     assert navbar.brand == "Casavia"
+    assert navbar.sticky is False
     assert navbar.links
 
 
