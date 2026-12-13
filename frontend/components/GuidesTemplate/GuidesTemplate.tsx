@@ -6,14 +6,14 @@ import StreamField from "@/components/StreamField/StreamField";
 import type { CmsPage, GuidesListing } from "@/lib/cms/types";
 import { guidesHref } from "@/lib/guidesHref/guidesHref";
 
-type Props = { page: CmsPage; listing: GuidesListing };
+type Props = { page: CmsPage; listing: GuidesListing; preview?: boolean };
 
 const chip = "rounded-sm border px-4 py-2 text-sm transition-colors focus-visible:outline-3 focus-visible:outline-stone-900";
 const chipOff = `${chip} border-stone-300 bg-white text-stone-800 hover:border-stone-900`;
 const chipOn = `${chip} border-stone-900 bg-stone-900 text-white`;
 
 /** Guides listing: breadcrumb, H1, intro, category chips, the card grid, pagination, then the body blocks. */
-export default function GuidesTemplate({ page, listing }: Props) {
+export default function GuidesTemplate({ page, listing, preview }: Props) {
   const base = page.path;
   const chips = [{ value: "", label: "All guides" }, ...listing.categories];
   const pages = Array.from({ length: listing.pages }, (_, index) => index + 1);
@@ -21,8 +21,8 @@ export default function GuidesTemplate({ page, listing }: Props) {
     <div className="pb-16">
       <header className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pt-10 sm:px-10">
         <Breadcrumbs items={page.breadcrumbs} />
-        <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{page.title}</h1>
-        {page.intro ? <p className="max-w-[640px] text-lg text-stone-700">{page.intro}</p> : null}
+        <h1 data-preview-path={preview ? "title" : undefined} className="font-serif text-4xl leading-tight sm:text-5xl">{page.title}</h1>
+        {page.intro ? <p data-preview-path={preview ? "intro" : undefined} className="max-w-[640px] text-lg text-stone-700">{page.intro}</p> : null}
         <nav aria-label="Filter guides by topic">
           <ul className="flex flex-wrap gap-3">
             {chips.map((item) => {
@@ -93,7 +93,7 @@ export default function GuidesTemplate({ page, listing }: Props) {
 
       {page.body.length > 0 ? (
         <div className="mt-12">
-          <StreamField blocks={page.body} />
+          <StreamField blocks={page.body} preview={preview} />
         </div>
       ) : null}
     </div>

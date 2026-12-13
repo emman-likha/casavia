@@ -8,8 +8,10 @@ Editors manage listing pages and their articles from this menu.
 from django.db.models import Count, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.shortcuts import redirect
+from django.templatetags.static import static
 from django.urls import path, reverse
 from django.utils.functional import cached_property
+from django.utils.html import format_html
 from django_filters import ModelChoiceFilter
 from wagtail import hooks
 from wagtail.admin.api.views import PagesAdminAPIViewSet
@@ -163,6 +165,22 @@ def register_articles_menu():
 def register_navigators_menu():
     menu = Menu(items=[SettingMenuItem(model, icon="list-ul", order=index) for index, model in enumerate(NAVIGATION_SETTINGS)])
     return SubmenuMenuItem("Navigators", menu, name="navigators", icon_name="site", order=102)
+
+
+@hooks.register("register_admin_menu_item")
+def register_preview_edit_mode():
+    return MenuItem(
+        "Edit mode",
+        "#preview-edit-mode",
+        icon_name="edit",
+        attrs={"data-preview-edit-toggle": "", "role": "switch", "aria-checked": "false"},
+        order=10000,
+    )
+
+
+@hooks.register("insert_editor_js")
+def insert_rich_text_toolbar_defaults():
+    return format_html('<script src="{}"></script>', static("js/rich-text-toolbar.js"))
 
 
 @hooks.register("construct_settings_menu")

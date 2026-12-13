@@ -8,6 +8,21 @@
   --accent-strong: #94421f;
 }
 
+html[data-preview-edit-mode] [data-preview-path],
+html[data-preview-edit-mode] [data-preview-path] :is(a, button, input, select, textarea) {
+  cursor: crosshair;
+}
+
+html[data-preview-edit-mode] [data-preview-path]:hover:not(:has([data-preview-path]:hover, [data-preview-field]:hover)),
+html[data-preview-edit-mode] [data-preview-path] [data-preview-field]:hover {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
+}
+
+html[data-preview-edit-mode] [data-preview-path] :is(iframe, button:disabled) {
+  pointer-events: none;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -125,6 +140,16 @@ textarea:focus-visible {
   border-bottom: 1px solid #e4dbce;
   background: var(--background);
   font-size: 0.9375rem;
+}
+
+.site-navbar-sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+}
+
+html:has(.site-navbar-sticky) {
+  scroll-padding-block-start: 5.25rem;
 }
 
 .site-navbar-inner,
@@ -341,6 +366,10 @@ textarea:focus-visible {
 }
 
 @media (max-width: 55rem) {
+  html:has(.site-navbar-sticky) {
+    scroll-padding-block-start: 4.25rem;
+  }
+
   .site-navbar-inner {
     justify-content: space-between;
     min-height: 4.25rem;
@@ -388,6 +417,17 @@ textarea:focus-visible {
 
   .site-mobile-panel .site-locale-options {
     inset-inline: 0 auto;
+  }
+
+  .site-navbar-sticky .site-mobile-panel {
+    inset-block-start: 100%;
+    max-block-size: calc(100dvh - 100%);
+    margin-block-start: 0;
+    overflow-y: auto;
+  }
+
+  .site-navbar-sticky .site-mobile-panel .site-locale-options {
+    position: static;
   }
 
   .site-footer-grid {

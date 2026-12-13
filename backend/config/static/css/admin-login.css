@@ -1,0 +1,122 @@
+.login.casavia-login {
+    --login-ink: #211e1a;
+    --login-paper: #faf7f2;
+    --login-terracotta: #94421f;
+    background: #efe7dd;
+    color: var(--login-ink);
+    font-family: system-ui, sans-serif;
+}
+
+.casavia-login .wrapper {
+    padding: clamp(1rem, 4vw, 3rem);
+}
+
+.casavia-login-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    width: min(100%, 56rem);
+    border: 1px solid #d8cabe;
+    border-radius: 0.75rem;
+    background: var(--login-paper);
+    box-shadow: 0 1rem 3rem rgb(52 33 23 / 10%);
+}
+
+.casavia-login-brand {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    overflow: hidden;
+    padding: clamp(2rem, 5vw, 3.75rem);
+    border-radius: 0.6875rem 0 0 0.6875rem;
+    background: #713b28;
+    color: #fff4e7;
+    font-size: 0.9375rem;
+}
+
+.casavia-login-brand::before {
+    position: absolute;
+    z-index: -1;
+    inset: 10% 12% 0;
+    border: 1px solid rgb(255 244 231 / 25%);
+    border-bottom: 0;
+    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+    content: "";
+}
+
+.casavia-login-wordmark,
+.casavia-login h1 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+}
+
+.casavia-login-wordmark {
+    font-size: clamp(2.75rem, 6vw, 4rem);
+    line-height: 1;
+}
+
+.casavia-login .content-wrapper {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: clamp(2rem, 5vw, 4rem);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    --w-color-text-label: var(--login-ink);
+    --w-color-text-context: #61544b;
+    --w-color-surface-field: #fffdfa;
+    --w-color-border-field-default: #927f72;
+    --w-color-text-link-default: var(--login-terracotta);
+    --w-color-text-link-hover: #713b28;
+}
+
+.casavia-login h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.25rem, 4vw, 3rem);
+    text-align: start;
+}
+
+.casavia-login .messages:not(:has(li)) {
+    margin-bottom: 0;
+}
+
+.casavia-login .login-form .w-field__errors {
+    display: block;
+}
+
+.casavia-login .login-form .button {
+    min-height: 3rem;
+    border-color: var(--login-terracotta);
+    background: var(--login-terracotta);
+    color: #fff;
+}
+
+.casavia-login .login-form .button:hover {
+    border-color: #713b28;
+    background: #713b28;
+}
+
+.casavia-login .login-form :focus-visible {
+    outline: 2px solid var(--login-ink);
+    outline-offset: 3px;
+}
+
+@media (max-width: 42rem) {
+    .casavia-login-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .casavia-login-brand {
+        min-height: 9rem;
+        border-radius: 0.6875rem 0.6875rem 0 0;
+    }
+
+    .casavia-login-brand::before {
+        inset-inline: auto 10%;
+        width: 30%;
+    }
+}

@@ -4,9 +4,10 @@
 export type CmsImage = { url: string; width: number; height: number; alt: string };
 
 export type CmsLink = { label: string; href: string; external: boolean };
-export type NavigationLink = Pick<CmsLink, "label" | "href">;
+export type NavigationLink = Pick<CmsLink, "label" | "href"> & { edit_path?: string };
 export type NavbarSettings = {
   brand: string;
+  sticky?: boolean;
   links: NavigationLink[];
   primary_action: NavigationLink | null;
   locale_label: string;

@@ -75,38 +75,42 @@ def serialize_link(value):
     return None
 
 
-def serialize_navigation_links(stream):
+def serialize_navigation_links(stream, preview_field=None):
     """Serialize configured destinations in order, omitting unpublished or missing pages."""
     links = []
-    for block in stream:
+    for index, block in enumerate(stream):
         link = serialize_link(block.value)
         if link and link["href"]:
-            links.append({"label": link["label"], "href": link["href"]})
+            entry = {"label": link["label"], "href": link["href"]}
+            if preview_field:
+                entry["edit_path"] = f"{preview_field}.{block.id or 'new'}:{index}"
+            links.append(entry)
     return links
 
 
-def serialize_navbar(navbar):
+def serialize_navbar(navbar, *, preview=False):
     """Use the same data shape for the published Navbar and unsaved previews."""
     return {
         "brand": navbar.brand,
-        "links": serialize_navigation_links(navbar.links),
-        "primary_action": next(iter(serialize_navigation_links(navbar.primary_action)), None),
+        "sticky": navbar.sticky,
+        "links": serialize_navigation_links(navbar.links, "links" if preview else None),
+        "primary_action": next(iter(serialize_navigation_links(navbar.primary_action, "primary_action" if preview else None)), None),
         "locale_label": navbar.locale_label,
-        "locale_links": serialize_navigation_links(navbar.locale_links),
+        "locale_links": serialize_navigation_links(navbar.locale_links, "locale_links" if preview else None),
     }
 
 
-def serialize_footer(footer):
+def serialize_footer(footer, *, preview=False):
     """Use the same data shape for the published Footer and unsaved previews."""
     return {
         "description": footer.description,
         "email": footer.email,
         "phone": footer.phone,
         "address": footer.address,
-        "explore_links": serialize_navigation_links(footer.explore_links),
-        "topic_links": serialize_navigation_links(footer.topic_links),
-        "social_links": serialize_navigation_links(footer.social_links),
-        "legal_links": serialize_navigation_links(footer.legal_links),
+        "explore_links": serialize_navigation_links(footer.explore_links, "explore_links" if preview else None),
+        "topic_links": serialize_navigation_links(footer.topic_links, "topic_links" if preview else None),
+        "social_links": serialize_navigation_links(footer.social_links, "social_links" if preview else None),
+        "legal_links": serialize_navigation_links(footer.legal_links, "legal_links" if preview else None),
     }
 
 

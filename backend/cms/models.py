@@ -1,4 +1,5 @@
 from django.db import models
+from wagtail.admin import widgets
 from wagtail.admin.panels import FieldPanel
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
@@ -86,6 +87,11 @@ DEFAULT_TOPIC_LINKS = tuple(
 @register_setting(icon="list-ul", order=0)
 class Navbar(PreviewableMixin, BaseGenericSetting):
     brand = models.CharField(max_length=80, default="Casavia")
+    sticky = models.BooleanField(
+        default=False,
+        verbose_name="Sticky navbar",
+        help_text="Keep the navbar at the top of the screen while visitors scroll.",
+    )
     links = StreamField([("link", NavigationLinkBlock())], default=DEFAULT_NAV_LINKS, blank=True)
     primary_action = StreamField(
         [("link", NavigationLinkBlock())],
@@ -98,11 +104,20 @@ class Navbar(PreviewableMixin, BaseGenericSetting):
         [("link", NavigationLinkBlock())], blank=True, verbose_name="Other languages and regions",
     )
 
+    panels = [
+        FieldPanel("brand"),
+        FieldPanel("sticky", widget=getattr(widgets, "SwitchInput", None)),
+        FieldPanel("links"),
+        FieldPanel("primary_action"),
+        FieldPanel("locale_label"),
+        FieldPanel("locale_links"),
+    ]
+
     class Meta:
         verbose_name = "Navbar"
 
     def serve_preview(self, request, mode_name):
-        return serve_navigation_preview(request, self, serialize_navbar(self))
+        return serve_navigation_preview(request, self, serialize_navbar(self, preview=True))
 
 
 @register_setting(icon="list-ul", order=1)
@@ -122,4 +137,4 @@ class Footer(PreviewableMixin, BaseGenericSetting):
         verbose_name = "Footer"
 
     def serve_preview(self, request, mode_name):
-        return serve_navigation_preview(request, self, serialize_footer(self))
+        return serve_navigation_preview(request, self, serialize_footer(self, preview=True))

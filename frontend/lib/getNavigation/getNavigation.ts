@@ -7,6 +7,7 @@ import type { SiteNavigation } from "@/lib/cms/types";
 const fallbackNavigation: SiteNavigation = {
   navbar: {
     brand: "Casavia",
+    sticky: false,
     links: [{ label: "Guides", href: "/guides" }],
     primary_action: null,
     locale_label: "EN · International",

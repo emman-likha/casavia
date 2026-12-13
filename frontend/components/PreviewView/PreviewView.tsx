@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import PageTemplate from "@/components/PageTemplate/PageTemplate";
+import PreviewEditMode from "@/components/PreviewEditMode/PreviewEditMode";
 import { getPreviewPage } from "@/lib/getPreviewPage/getPreviewPage";
 import { listGuides } from "@/lib/listGuides/listGuides";
 
@@ -47,5 +48,5 @@ export default async function PreviewView({ searchParams }: Props) {
   // A listing page draft shows its new title/intro/body over its live list of guides. A new,
   // unsaved listing has no path (and no guides) yet, so it shows without the grid.
   const listing = page.type === "guides" && page.path ? await listGuides(page.path) : null;
-  return <PageTemplate page={page} listing={listing} />;
+  return <><PreviewEditMode /><PageTemplate page={page} listing={listing} preview /></>;
 }

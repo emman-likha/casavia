@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import Footer from "@/components/Footer/Footer";
+import PreviewEditMode from "@/components/PreviewEditMode/PreviewEditMode";
 import { getCopyrightYear } from "@/lib/getCopyrightYear/getCopyrightYear";
 import { getNavigation } from "@/lib/getNavigation/getNavigation";
 import { getNavigationPreview } from "@/lib/getNavigationPreview/getNavigationPreview";
@@ -21,5 +22,5 @@ export default async function FooterPreview({ searchParams }: Props) {
   }
 
   const [{ navbar }, year] = await Promise.all([getNavigation(), getCopyrightYear()]);
-  return <Footer settings={footer} navbar={navbar} year={year} />;
+  return <><PreviewEditMode /><Footer settings={footer} navbar={navbar} year={year} preview /></>;
 }
